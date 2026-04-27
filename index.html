@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarie's Pastel Tracker 🌸</title>
+    
+    <!-- Google Fonts: Quicksand untuk kesan lucu dan aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Konfigurasi Tema Tailwind Custom -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            pink: '#FFE4E1',     // Misty Rose
+                            darkpink: '#FFB6C1', // Light Pink
+                            purple: '#E6E6FA',   // Lavender
+                            blue: '#D0E8F2',     // Soft Blue
+                            peach: '#FFDAB9',    // Peach Puff
+                            text: '#5D4037'      // Soft Brown untuk teks
+                        }
+                    },
+                    boxShadow: {
+                        'cute': '0 10px 25px -5px rgba(255, 182, 193, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Scrollbar yang Aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFE4E1; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFB6C1; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF9AA2; 
+        }
+        
+        /* Efek transisi halus */
+        .cute-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Animasi Pop */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-pink via-white to-pastel-purple min-h-screen text-pastel-text selection:bg-pastel-darkpink selection:text-white p-4 md:p-8">
+
+    <!-- Header Section -->
+    <header class="max-w-5xl mx-auto text-center mb-8 animate-pop">
+        <div class="inline-block bg-white/60 backdrop-blur-md px-8 py-4 rounded-full shadow-cute border-2 border-white mb-2">
+            <h1 class="text-3xl md:text-4xl font-bold text-pink-500 flex items-center justify-center gap-3">
+                <i data-lucide="sparkles" class="text-yellow-400"></i>
+                Jurnal & Tracker Sarie
+                <i data-lucide="flower-2" class="text-pastel-darkpink"></i>
+            </h1>
+        </div>
+        <p class="text-lg font-medium text-purple-400 mt-2">Catat jadwal haid, *mood*, dan momen spesialmu di sini! ✨</p>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- KOLOM KIRI: Kalender & Tracker Haid (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Card Tracker Status -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-cute border-4 border-white animate-pop" style="animation-delay: 0.1s;">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-pink-500 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                        Status Hari Ini
+                    </h2>
+                    <span id="selected-date-display" class="bg-pastel-purple text-purple-600 px-4 py-1 rounded-full text-sm font-semibold"></span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row items-center gap-4 bg-gradient-to-r from-pastel-pink to-white p-4 rounded-2xl">
+                    <div id="period-status-icon" class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm border-2 border-pastel-darkpink">
+                        🌸
+                    </div>
+                    <div class="flex-1 text-center sm:text-left">
+                        <h3 id="period-status-title" class="text-xl font-bold text-pink-600">Fase Aman & Nyaman</h3>
+                        <p id="period-status-desc" class="text-sm text-gray-500">Nikmati harimu, Sarie! Jangan lupa minum air putih.</p>
+                    </div>
+                    <button onclick="togglePeriod()" id="btn-toggle-period" class="cute-transition bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:-translate-y-1 hover:shadow-pink-300/50 flex items-center gap-2">
+                        <i data-lucide="droplet" class="w-5 h-5"></i>
+                        <span>Tandai Haid</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Kalender -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-cute border-4 border-white animate-pop" style="animation-delay: 0.2s;">
+                <!-- Header Kalender -->
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-pastel-pink rounded-full cute-transition text-pink-500">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                    </button>
+                    <h2 id="month-year-display" class="text-2xl font-bold text-purple-500">Bulan Tahun</h2>
+                    <button onclick="changeMonth(1)" class="p-2 hover:bg-pastel-pink rounded-full cute-transition text-pink-500">
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Grid Hari -->
+                <div class="grid grid-cols-7 gap-2 text-center mb-2">
+                    <div class="font-bold text-pink-400 text-sm">Min</div>
+                    <div class="font-bold text-gray-400 text-sm">Sen</div>
+                    <div class="font-bold text-gray-400 text-sm">Sel</div>
+                    <div class="font-bold text-gray-400 text-sm">Rab</div>
+                    <div class="font-bold text-gray-400 text-sm">Kam</div>
+                    <div class="font-bold text-gray-400 text-sm">Jum</div>
+                    <div class="font-bold text-pink-400 text-sm">Sab</div>
+                </div>
+
+                <!-- Grid Tanggal -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 text-center">
+                    <!-- Tanggal akan di-generate via JavaScript -->
+                </div>
+                
+                <div class="mt-6 flex justify-center gap-4 text-xs font-semibold text-gray-500">
+                    <div class="flex items-center gap-1"><div class="w-3 h-3 bg-red-400 rounded-full"></div> Haid</div>
+                    <div class="flex items-center gap-1"><div class="w-3 h-3 bg-pastel-purple rounded-full"></div> Dipilih</div>
+                    <div class="flex items-center gap-1"><div class="w-3 h-3 border-2 border-pink-400 rounded-full"></div> Hari Ini</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: Jurnal & Kegiatan Harian (5 Kolom) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Card Form Tambah Jurnal -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-cute border-4 border-white animate-pop" style="animation-delay: 0.3s;">
+                <h2 class="text-2xl font-bold text-blue-500 flex items-center gap-2 mb-4">
+                    <i data-lucide="pen-tool" class="w-6 h-6"></i>
+                    Catatan Sarie
+                </h2>
+                
+                <form id="note-form" onsubmit="addNote(event)" class="space-y-4">
+                    <!-- Kategori -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-500 mb-1">Kategori Jurnal</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="category" value="rutinitas" class="peer sr-only" checked>
+                                <div class="text-center p-2 rounded-xl border-2 border-transparent peer-checked:border-pastel-blue peer-checked:bg-blue-50 cute-transition text-sm font-semibold text-gray-600">
+                                    📝 Rutinitas
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="category" value="pms" class="peer sr-only">
+                                <div class="text-center p-2 rounded-xl border-2 border-transparent peer-checked:border-pink-400 peer-checked:bg-pink-50 cute-transition text-sm font-semibold text-gray-600">
+                                    😠 PMS/Mood
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="category" value="spesial" class="peer sr-only">
+                                <div class="text-center p-2 rounded-xl border-2 border-transparent peer-checked:border-purple-300 peer-checked:bg-purple-50 cute-transition text-sm font-semibold text-gray-600">
+                                    ✨ Spesial
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Input Teks -->
+                    <div>
+                        <textarea id="note-input" rows="3" placeholder="Gimana harimu, Sarie? Tulis di sini yuk..." required
+                            class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl p-3 focus:outline-none focus:border-pink-300 focus:bg-white cute-transition resize-none text-gray-700"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-blue-400 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg hover:-translate-y-1 hover:shadow-blue-300/50 cute-transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        Simpan Catatan
+                    </button>
+                </form>
+            </div>
+
+            <!-- Card List Jurnal -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-cute border-4 border-white animate-pop h-[400px] flex flex-col" style="animation-delay: 0.4s;">
+                <h2 class="text-xl font-bold text-purple-500 mb-4 flex items-center justify-between border-b-2 border-gray-50 pb-2">
+                    <span>Agenda & Jurnal</span>
+                    <span id="note-count" class="bg-pink-100 text-pink-600 text-xs py-1 px-2 rounded-lg">0 Catatan</span>
+                </h2>
+                
+                <!-- Area Scroll untuk Catatan -->
+                <div id="notes-container" class="flex-1 overflow-y-auto pr-2 space-y-3">
+                    <!-- List catatan akan muncul di sini via JavaScript -->
+                    <div class="h-full flex flex-col items-center justify-center text-gray-400 opacity-70">
+                        <i data-lucide="inbox" class="w-12 h-12 mb-2"></i>
+                        <p class="text-sm">Belum ada catatan di hari ini.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Inisialisasi Icon Lucide
+        lucide.createIcons();
+
+        // State Aplikasi (Penyimpanan Data di Memori untuk sesi ini)
+        // Catatan: Jika ingin data permanen saat di-deploy ke GitHub, bisa ubah ini menjadi localStorage.
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        let selectedDate = new Date(); // Hari yang sedang diklik user
+        
+        // Data struktur
+        let periodData = new Set(); // Menyimpan string tanggal "YYYY-MM-DD" yang ditandai haid
+        let notesData = {}; // Format: { "YYYY-MM-DD": [ { id, category, text } ] }
+
+        // Nama Bulan Indonesia
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        // Helper: Format tanggal ke string "YYYY-MM-DD"
+        function formatDateString(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Helper: Format tanggal ke Indonesia "DD Bulan YYYY"
+        function formatDateIndo(date) {
+            return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // FUNGSI KALENDER
+        function renderCalendar() {
+            const monthYearDisplay = document.getElementById('month-year-display');
+            const calendarGrid = document.getElementById('calendar-grid');
+            
+            // Set Header Kalender
+            monthYearDisplay.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            calendarGrid.innerHTML = '';
+
+            // Hitung hari
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            const todayStr = formatDateString(new Date());
+            const selectedStr = formatDateString(selectedDate);
+
+            // Kotak kosong sebelum tanggal 1
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDiv = document.createElement('div');
+                calendarGrid.appendChild(emptyDiv);
+            }
+
+            // Render tanggal
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayDate = new Date(currentYear, currentMonth, i);
+                const dayStr = formatDateString(dayDate);
+                const isPeriod = periodData.has(dayStr);
+                const isSelected = dayStr === selectedStr;
+                const isToday = dayStr === todayStr;
+
+                const dayBtn = document.createElement('button');
+                dayBtn.textContent = i;
+                
+                // Styling dasar tombol tanggal
+                let btnClasses = 'h-10 w-full sm:w-10 sm:h-10 mx-auto rounded-full flex items-center justify-center font-bold text-sm cute-transition hover:scale-110 ';
+                
+                // Logika Warna Berdasarkan Status
+                if (isPeriod) {
+                    btnClasses += 'bg-red-400 text-white shadow-md shadow-red-200 '; // Warna Haid
+                } else if (isSelected) {
+                    btnClasses += 'bg-pastel-purple text-purple-700 shadow-md '; // Sedang dipilih
+                } else {
+                    btnClasses += 'bg-gray-50 text-gray-700 hover:bg-pink-100 '; // Hari biasa
+                }
+
+                if (isToday && !isSelected && !isPeriod) {
+                    btnClasses += 'border-2 border-pink-400 text-pink-500 '; // Border hari ini
+                } else if (isToday) {
+                    btnClasses += 'ring-2 ring-pink-300 ring-offset-2 '; // Ring hari ini jika tertimpa warna lain
+                }
+
+                dayBtn.className = btnClasses;
+                
+                // Indikator jika ada catatan di hari itu
+                if (notesData[dayStr] && notesData[dayStr].length > 0) {
+                    const dot = document.createElement('div');
+                    dot.className = 'w-1.5 h-1.5 bg-blue-400 rounded-full absolute bottom-1';
+                    dayBtn.classList.add('relative');
+                    dayBtn.appendChild(dot);
+                }
+
+                // Event Klik Tanggal
+                dayBtn.onclick = () => {
+                    selectedDate = new Date(currentYear, currentMonth, i);
+                    updateUI();
+                };
+
+                calendarGrid.appendChild(dayBtn);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        // FUNGSI STATUS HAID
+        function togglePeriod() {
+            const dateStr = formatDateString(selectedDate);
+            if (periodData.has(dateStr)) {
+                periodData.delete(dateStr); // Hapus status haid
+            } else {
+                periodData.add(dateStr); // Tambah status haid
+            }
+            updateUI();
+        }
+
+        function updatePeriodStatusCard() {
+            const dateStr = formatDateString(selectedDate);
+            const isPeriod = periodData.has(dateStr);
+            const titleEl = document.getElementById('period-status-title');
+            const descEl = document.getElementById('period-status-desc');
+            const iconEl = document.getElementById('period-status-icon');
+            const btnEl = document.getElementById('btn-toggle-period');
+
+            if (isPeriod) {
+                titleEl.textContent = "Sedang Haid 🩸";
+                titleEl.className = "text-xl font-bold text-red-500";
+                descEl.textContent = "Jaga kesehatan ya Sarie! Kurangi aktivitas berat dan makan makanan bergizi.";
+                iconEl.textContent = "🩸";
+                iconEl.className = "w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-3xl shadow-sm border-2 border-red-300";
+                
+                btnEl.innerHTML = '<i data-lucide="x" class="w-5 h-5"></i><span>Hapus Tanda Haid</span>';
+                btnEl.className = "cute-transition bg-white text-red-500 border-2 border-red-200 hover:bg-red-50 font-bold py-3 px-6 rounded-full shadow-sm hover:-translate-y-1 flex items-center gap-2";
+            } else {
+                titleEl.textContent = "Fase Aman & Nyaman 🌸";
+                titleEl.className = "text-xl font-bold text-pink-600";
+                descEl.textContent = "Nikmati harimu, Sarie! Semangat jalanin rutinitas hari ini.";
+                iconEl.textContent = "🌸";
+                iconEl.className = "w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm border-2 border-pastel-darkpink";
+                
+                btnEl.innerHTML = '<i data-lucide="droplet" class="w-5 h-5"></i><span>Tandai Haid</span>';
+                btnEl.className = "cute-transition bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:-translate-y-1 hover:shadow-pink-300/50 flex items-center gap-2";
+            }
+            lucide.createIcons(); // Refresh icons
+        }
+
+        // FUNGSI JURNAL/CATATAN
+        function addNote(event) {
+            event.preventDefault();
+            const dateStr = formatDateString(selectedDate);
+            const textInput = document.getElementById('note-input');
+            const text = textInput.value.trim();
+            const category = document.querySelector('input[name="category"]:checked').value;
+
+            if (!text) return;
+
+            if (!notesData[dateStr]) {
+                notesData[dateStr] = [];
+            }
+
+            const newNote = {
+                id: Date.now().toString(),
+                category: category,
+                text: text
+            };
+
+            notesData[dateStr].push(newNote);
+            textInput.value = ''; // Reset input
+            
+            updateUI();
+        }
+
+        function deleteNote(dateStr, noteId) {
+            if (notesData[dateStr]) {
+                notesData[dateStr] = notesData[dateStr].filter(note => note.id !== noteId);
+                updateUI();
+            }
+        }
+
+        function renderNotes() {
+            const dateStr = formatDateString(selectedDate);
+            const container = document.getElementById('notes-container');
+            const countBadge = document.getElementById('note-count');
+            const notes = notesData[dateStr] || [];
+
+            countBadge.textContent = `${notes.length} Catatan`;
+
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-gray-400 opacity-70 mt-10">
+                        <i data-lucide="coffee" class="w-12 h-12 mb-3"></i>
+                        <p class="text-sm">Belum ada kegiatan/jurnal dicatat.</p>
+                        <p class="text-xs mt-1">Tambahkan lewat form di atas ya!</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = '';
+                notes.forEach(note => {
+                    const noteEl = document.createElement('div');
+                    
+                    // Konfigurasi style berdasarkan kategori
+                    let bgClass, iconName, iconColor;
+                    if (note.category === 'rutinitas') {
+                        bgClass = 'bg-blue-50 border-blue-200';
+                        iconName = 'check-circle-2';
+                        iconColor = 'text-blue-500';
+                    } else if (note.category === 'pms') {
+                        bgClass = 'bg-pink-50 border-pink-200';
+                        iconName = 'frown'; // Mood icon
+                        iconColor = 'text-pink-500';
+                    } else {
+                        bgClass = 'bg-purple-50 border-purple-200';
+                        iconName = 'star';
+                        iconColor = 'text-purple-500';
+                    }
+
+                    noteEl.className = `flex gap-3 p-3 rounded-2xl border-2 ${bgClass} animate-pop`;
+                    noteEl.innerHTML = `
+                        <div class="pt-1">
+                            <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-gray-700 text-sm whitespace-pre-wrap font-medium">${note.text}</p>
+                        </div>
+                        <button onclick="deleteNote('${dateStr}', '${note.id}')" class="text-gray-400 hover:text-red-500 cute-transition p-1 h-fit rounded-full hover:bg-white">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                    container.appendChild(noteEl);
+                });
+            }
+            lucide.createIcons(); // Refresh icons for notes
+        }
+
+        // MASTER UPDATE UI
+        function updateUI() {
+            document.getElementById('selected-date-display').textContent = formatDateIndo(selectedDate);
+            renderCalendar();
+            updatePeriodStatusCard();
+            renderNotes();
+        }
+
+        // INISIALISASI PERTAMA KALI
+        updateUI();
+
+    </script>
+</body>
+</html>
